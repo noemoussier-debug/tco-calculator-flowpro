@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCO Calculator FlowPro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .badge {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+        
+        .input-group input[type="text"],
+        .input-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input[type="text"]:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+        
+        .slider-value {
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        th:nth-child(2), th:nth-child(3), th:nth-child(4) {
+            text-align: right;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        td {
+            padding: 12px 15px;
+        }
+        
+        td:nth-child(2), td:nth-child(3), td:nth-child(4) {
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .section-header {
+            background: #f0f4ff;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .total-row {
+            background: #d4edda !important;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .total-row.negative {
+            background: #f8d7da !important;
+        }
+        
+        .positive {
+            color: #28a745;
+        }
+        
+        .negative {
+            color: #dc3545;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 30px 0;
+        }
+        
+        .messages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .message-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .message-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .message-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .message-card .detail {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+        
+        .arguments-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .arguments-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .arguments-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .arguments-box li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .arguments-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4ade80;
+            font-weight: bold;
+        }
+        
+        .print-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+        
+        .print-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .print-btn {
+                display: none;
+            }
+            
+            .card {
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 TCO Calculator FlowPro</h1>
+            <p>Outil d'Aide à la Décision - Coût Total de Possession</p>
+        </div>
+        
+        <!-- SAISIE -->
+        <div class="card">
+            <div class="section-title">
+                <span class="badge">1</span>
+                <span>Données du Client</span>
+            </div>
+            
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Nom du client</label>
+                    <input type="text" id="clientName" value="CHU de Lyon">
+                </div>
+                
+                <div class="input-group">
+                    <label>Type d'établissement</label>
+                    <select id="clientType">
+                        <option value="CHU">CHU - Centre Hospitalier Universitaire</option>
+                        <option value="CH">CH - Centre Hospitalier</option>
+                        <option value="Privé">Laboratoire Privé</option>
+                        <option value="Groupe">Groupe de Laboratoires</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-grid">
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Nombre d'analyses par an</span>
+                        <span class="slider-value" id="analysesValue">30 000</span>
+                    </div>
+                    <input type="range" id="analyses" min="10000" max="60000" step="5000" value="30000">
+                </div>
+                
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Croissance activité prévue</span>
+                        <span class="slider-value" id="growthValue">2%/an</span>
+                    </div>
+                    <input type="range" id="growth" min="0" max="10" step="1" value="2">
+                </div>
+                
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Tarif électricité</span>
+                        <span class="slider-value" id="electricityValue">0.20 €/kWh</span>
+                    </div>
+                    <input type="range" id="electricity" min="0.15" max="0.30" step="0.01" value="0.20">
+                </div>
+                
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Coût horaire technicien</span>
+                        <span class="slider-value" id="technicianValue">45 €/h</span>
+                    </div>
+                    <input type="range" id="technician" min="30" max="70" step="5" value="45">
+                </div>
+                
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Durée d'analyse</span>
+                        <span class="slider-value" id="yearsValue">5 ans</span>
+                    </div>
+                    <input type="range" id="years" min="3" max="7" step="1" value="5">
+                </div>
+            </div>
+        </div>
+        
+        <!-- TABLEAU TCO -->
+        <div class="card">
+            <div class="section-title">
+                <span class="badge">2</span>
+                <span>Comparatif TCO - <span id="displayClientName">CHU de Lyon</span></span>
+            </div>
+            
+            <div class="table-container">
+                <table id="tcoTable">
+                    <thead>
+                        <tr>
+                            <th>Poste de Coût</th>
+                            <th>FlowPro</th>
+                            <th>Concurrent</th>
+                            <th>Écart</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="tcoChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- MESSAGES CLÉS -->
+        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <div class="section-title" style="color: white; border-color: white;">
+                <span class="badge" style="background: white; color: #667eea;">3</span>
+                <span>Messages Clés pour <span id="displayClientName2">CHU de Lyon</span></span>
+            </div>
+            
+            <div class="messages-grid" id="messagesGrid">
+            </div>
+            
+            <div class="arguments-box">
+                <h3>💡 ARGUMENTS DÉCISIFS</h3>
+                <ul>
+                    <li>Technologie évolutive garantissant la pérennité de l'investissement</li>
+                    <li>Gamme de réactifs complète avec validations cliniques</li>
+                    <li>Conformité critères RSE obligatoires marchés publics 2026</li>
+                    <li>Support pôle d'expertise EMEA/LATAM basé en France</li>
+                    <li>Fiabilité supérieure : -40% downtime vs concurrent</li>
+                </ul>
+            </div>
+            
+            <button class="print-btn" onclick="window.print()">🖨️ Imprimer ce Rapport</button>
+        </div>
+    </div>
+    
+    <script>
+        // Variables globales
+        let tcoChart = null;
+        
+        // Formatage nombres
+        function formatEuro(value) {
+            return new Intl.NumberFormat('fr-FR', { 
+                style: 'currency', 
+                currency: 'EUR', 
+                minimumFractionDigits: 0 
+            }).format(value);
+        }
+        
+        function formatNumber(value) {
+            return new Intl.NumberFormat('fr-FR').format(value);
+        }
+        
+        // Calcul TCO
+        function calculateTCO() {
+            const analyses = parseInt(document.getElementById('analyses').value);
+            const growth = parseInt(document.getElementById('growth').value);
+            const electricity = parseFloat(document.getElementById('electricity').value);
+            const technician = parseInt(document.getElementById('technician').value);
+            const years = parseInt(document.getElementById('years').value);
+            
+            // Prix de base
+            const flowProPurchase = 100000;
+            const competitorPurchase = 85000;
+            const flowProInstall = 5000;
+            const competitorInstall = 3000;
+            const flowProTraining = 3000;
+            const competitorTraining = 1500;
+            
+            const flowProInitial = flowProPurchase + flowProInstall + flowProTraining;
+            const competitorInitial = competitorPurchase + competitorInstall + competitorTraining;
+            
+            // Coûts annuels
+            const flowProConsumablePerTest = 0.73;
+            const competitorConsumablePerTest = 0.80;
+            
+            const flowProConsumables = analyses * flowProConsumablePerTest;
+            const competitorConsumables = analyses * competitorConsumablePerTest;
+            
+            const baseEnergy = 1500;
+            const flowProEnergy = baseEnergy * 0.8 * electricity;
+            const competitorEnergy = baseEnergy * electricity;
+            
+            const flowProMaintenance = 8000;
+            const competitorMaintenance = 9000;
+            
+            const flowProWaste = 800;
+            const competitorWaste = 1200;
+            
+            const flowProDowntime = 30 * technician;
+            const competitorDowntime = 50 * technician;
+            
+            const flowProAnnual = flowProConsumables + flowProEnergy + flowProMaintenance + flowProWaste + flowProDowntime;
+            const competitorAnnual = competitorConsumables + competitorEnergy + competitorMaintenance + competitorWaste + competitorDowntime;
+            
+            const flowProTotal = flowProInitial + (flowProAnnual * years);
+            const competitorTotal = competitorInitial + (competitorAnnual * years);
+            
+            const energySaved = (competitorEnergy - flowProEnergy) * years;
+            const co2Saved = ((baseEnergy * 0.2 * 0.5 * years) / 1000).toFixed(1);
+            
+            return {
+                initial: {
+                    flowProPurchase,
+                    competitorPurchase,
+                    flowProInstall,
+                    competitorInstall,
+                    flowProTraining,
+                    competitorTraining,
+                    flowProInitial,
+                    competitorInitial
+                },
+                annual: {
+                    flowProConsumables,
+                    competitorConsumables,
+                    flowProEnergy,
+                    competitorEnergy,
+                    flowProMaintenance,
+                    competitorMaintenance,
+                    flowProWaste,
+                    competitorWaste,
+                    flowProDowntime,
+                    competitorDowntime,
+                    flowProAnnual,
+                    competitorAnnual
+                },
+                total: {
+                    flowProTotal,
+                    competitorTotal,
+                    diff: flowProTotal - competitorTotal
+                },
+                rse: {
+                    energySaved,
+                    co2Saved
+                },
+                years
+            };
+        }
+        
+        // Mise à jour affichage
+        function updateDisplay() {
+            const clientName = document.getElementById('clientName').value || 'Client';
+            document.getElementById('displayClientName').textContent = clientName;
+            document.getElementById('displayClientName2').textContent = clientName;
+            
+            const analyses = parseInt(document.getElementById('analyses').value);
+            const electricity = parseFloat(document.getElementById('electricity').value);
+            const technician = parseInt(document.getElementById('technician').value);
+            const growth = parseInt(document.getElementById('growth').value);
+            const years = parseInt(document.getElementById('years').value);
+            
+            document.getElementById('analysesValue').textContent = formatNumber(analyses);
+            document.getElementById('growthValue').textContent = growth + '%/an';
+            document.getElementById('electricityValue').textContent = electricity.toFixed(2) + ' €/kWh';
+            document.getElementById('technicianValue').textContent = technician + ' €/h';
+            document.getElementById('yearsValue').textContent = years + ' ans';
+            
+            const data = calculateTCO();
+            updateTable(data);
+            updateChart(data);
+            updateMessages(data);
+        }
+        
+        // Mise à jour tableau
+        function updateTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = `
+                <tr class="section-header">
+                    <td colspan="4">INVESTISSEMENT INITIAL</td>
+                </tr>
+                <tr>
+                    <td>Prix d'achat</td>
+                    <td>${formatEuro(data.initial.flowProPurchase)}</td>
+                    <td>${formatEuro(data.initial.competitorPurchase)}</td>
+                    <td class="negative">+${formatEuro(data.initial.flowProPurchase - data.initial.competitorPurchase)}</td>
+                </tr>
+                <tr>
+                    <td>Installation</td>
+                    <td>${formatEuro(data.initial.flowProInstall)}</td>
+                    <td>${formatEuro(data.initial.competitorInstall)}</td>
+                    <td class="negative">+${formatEuro(data.initial.flowProInstall - data.initial.competitorInstall)}</td>
+                </tr>
+                <tr>
+                    <td>Formation</td>
+                    <td>${formatEuro(data.initial.flowProTraining)}</td>
+                    <td>${formatEuro(data.initial.competitorTraining)}</td>
+                    <td class="negative">+${formatEuro(data.initial.flowProTraining - data.initial.competitorTraining)}</td>
+                </tr>
+                <tr style="background: #f0f4ff; font-weight: bold;">
+                    <td>SOUS-TOTAL INITIAL</td>
+                    <td>${formatEuro(data.initial.flowProInitial)}</td>
+                    <td>${formatEuro(data.initial.competitorInitial)}</td>
+                    <td class="negative">+${formatEuro(data.initial.flowProInitial - data.initial.competitorInitial)}</td>
+                </tr>
+                <tr class="section-header">
+                    <td colspan="4">COÛTS ANNUELS (moyenne)</td>
+                </tr>
+                <tr>
+                    <td>Consommables</td>
+                    <td>${formatEuro(data.annual.flowProConsumables)}</td>
+                    <td>${formatEuro(data.annual.competitorConsumables)}</td>
+                    <td class="positive">${formatEuro(data.annual.flowProConsumables - data.annual.competitorConsumables)}</td>
+                </tr>
+                <tr>
+                    <td>Énergie</td>
+                    <td>${formatEuro(data.annual.flowProEnergy)}</td>
+                    <td>${formatEuro(data.annual.competitorEnergy)}</td>
+                    <td class="positive">${formatEuro(data.annual.flowProEnergy - data.annual.competitorEnergy)}</td>
+                </tr>
+                <tr>
+                    <td>Maintenance</td>
+                    <td>${formatEuro(data.annual.flowProMaintenance)}</td>
+                    <td>${formatEuro(data.annual.competitorMaintenance)}</td>
+                    <td class="positive">${formatEuro(data.annual.flowProMaintenance - data.annual.competitorMaintenance)}</td>
+                </tr>
+                <tr>
+                    <td>Gestion déchets</td>
+                    <td>${formatEuro(data.annual.flowProWaste)}</td>
+                    <td>${formatEuro(data.annual.competitorWaste)}</td>
+                    <td class="positive">${formatEuro(data.annual.flowProWaste - data.annual.competitorWaste)}</td>
+                </tr>
+                <tr>
+                    <td>Downtime (perte)</td>
+                    <td>${formatEuro(data.annual.flowProDowntime)}</td>
+                    <td>${formatEuro(data.annual.competitorDowntime)}</td>
+                    <td class="positive">${formatEuro(data.annual.flowProDowntime - data.annual.competitorDowntime)}</td>
+                </tr>
+                <tr style="background: #f0f4ff; font-weight: bold;">
+                    <td>SOUS-TOTAL ANNUEL</td>
+                    <td>${formatEuro(data.annual.flowProAnnual)}</td>
+                    <td>${formatEuro(data.annual.competitorAnnual)}</td>
+                    <td class="positive">${formatEuro(data.annual.flowProAnnual - data.annual.competitorAnnual)}</td>
+                </tr>
+                <tr class="total-row ${data.total.diff < 0 ? '' : 'negative'}">
+                    <td>TCO TOTAL ${data.years} ANS</td>
+                    <td>${formatEuro(data.total.flowProTotal)}</td>
+                    <td>${formatEuro(data.total.competitorTotal)}</td>
+                    <td class="${data.total.diff < 0 ? 'positive' : 'negative'}">${formatEuro(data.total.diff)}</td>
+                </tr>
+            `;
+        }
+        
+        // Mise à jour graphique
+        function updateChart(data) {
+            const ctx = document.getElementById('tcoChart').getContext('2d');
+            
+            const chartData = [];
+            let flowProCumul = data.initial.flowProInitial;
+            let competitorCumul = data.initial.competitorInitial;
+            
+            chartData.push({ year: 0, flowPro: flowProCumul, competitor: competitorCumul });
+            
+            for (let i = 1; i <= data.years; i++) {
+                flowProCumul += data.annual.flowProAnnual;
+                competitorCumul += data.annual.competitorAnnual;
+                chartData.push({ 
+                    year: i, 
+                    flowPro: Math.round(flowProCumul), 
+                    competitor: Math.round(competitorCumul) 
+                });
+            }
+            
+            if (tcoChart) {
+                tcoChart.destroy();
+            }
+            
+            tcoChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.map(d => 'An ' + d.year),
+                    datasets: [
+                        {
+                            label: 'FlowPro',
+                            data: chartData.map(d => d.flowPro),
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Concurrent',
+                            data: chartData.map(d => d.competitor),
+                            borderColor: '#f97316',
+                            backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Évolution des Coûts Cumulés',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatEuro(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Mise à jour messages
+        function updateMessages(data) {
+            const breakEven = Math.abs((data.initial.flowProInitial - data.initial.competitorInitial) / 
+                                      (data.annual.competitorAnnual - data.annual.flowProAnnual));
+            
+            const messagesGrid = document.getElementById('messagesGrid');
+            messagesGrid.innerHTML = `
+                <div class="message-card">
+                    <h3>💰 Économie Totale</h3>
+                    <div class="value">${data.total.diff < 0 ? formatEuro(Math.abs(data.total.diff)) : 'Surcoût ' + formatEuro(data.total.diff)}</div>
+                    <div class="detail">sur ${data.years} ans</div>
+                </div>
+                <div class="message-card">
+                    <h3>⚡ Point de Bascule</h3>
+                    <div class="value">Année ${breakEven.toFixed(1)}</div>
+                    <div class="detail">Investissement amorti</div>
+                </div>
+                <div class="message-card">
+                    <h3>💡 Économies Énergétiques</h3>
+                    <div class="value">${formatEuro(data.rse.energySaved)}</div>
+                    <div class="detail">-20% consommation</div>
+                </div>
+                <div class="message-card">
+                    <h3>🌱 Impact RSE</h3>
+                    <div class="value">${data.rse.co2Saved} tonnes</div>
+                    <div class="detail">CO₂ évité</div>
+                </div>
+            `;
+        }
+        
+        // Event listeners
+        document.getElementById('clientName').addEventListener('input', updateDisplay);
+        document.getElementById('clientType').addEventListener('change', updateDisplay);
+        document.getElementById('analyses').addEventListener('input', updateDisplay);
+        document.getElementById('growth').addEventListener('input', updateDisplay);
+        document.getElementById('electricity').addEventListener('input', updateDisplay);
+        document.getElementById('technician').addEventListener('input', updateDisplay);
+        document.getElementById('years').addEventListener('input', updateDisplay);
+        
+        // Initialisation
+        updateDisplay();
+    </script>
+</body>
+</html>
